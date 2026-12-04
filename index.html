@@ -139,7 +139,14 @@
           result.textContent =
             '読み取り成功！ JAN：' + decodedText;
 
-          setTimeout(stopScanner, 300);
+          setTimeout(async function() {
+  await stopScanner();
+
+  window.location.href =
+    'https://script.google.com/macros/s/AKfycbzyEUHVMA2EVDT0gOWxT_cA0yZ1DuFkbtuvm4k6s9pYGPmJ9XQW-X6zCsJMJU95Ij-9/exec?jan='
+    + encodeURIComponent(decodedText);
+
+}, 300);
 
         },
         function() {}
