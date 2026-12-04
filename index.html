@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <title>業務スーパー バーコード読み取り</title>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #f3f5f4;
+      font-family: sans-serif;
+      color: #26332c;
+    }
+
+    header {
+      background: #166534;
+      color: white;
+      padding: 24px 20px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    main {
+      max-width: 480px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    button {
+      width: 100%;
+      padding: 18px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 12px;
+      background: #166534;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    #result {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>業務スーパー</h1>
+  <p>バーコード読み取りシステム</p>
+</header>
+
+<main>
+
+  <h2>バーコード読み取り</h2>
+
+  <button id="start" onclick="startScanner()">
+    カメラを起動する
+  </button>
+
+  <div id="reader"></div>
+
+  <div id="result">
+    カメラを起動してください
+  </div>
+
+  <button id="stop" onclick="stopScanner()" disabled>
+    カメラを停止する
+  </button>
+
+</main>
+
+<script>
+
+  let scanner = null;
+  let busy = false;
+  let detected = false;
+
+  async function startScanner() {
+
+    if (busy || scanner) return;
+
+    busy = true;
+    detected = false;
+
+    const result = document.getElementById('result');
+    const start = document.getElementById('start');
+    const stop = document.getElementById('stop');
+
+    start.disabled = true;
+    result.textContent = 'カメラ起動中...';
+
+    try {
+
+      scanner = new Html5Qrcode('reader', {
+        formatsToSupport: [
+          Html5QrcodeSupportedFormats.EAN_13,
+          Html5QrcodeSupportedFormats.EAN_8
+        ]
+      });
+
+      await scanner.start(
+        { facingMode: 'environment' },
+        {
+          fps: 10,
+          qrbox: { width: 250, height: 120 }
+        },
+        function(decodedText) {
+
+          if (detected) return;
+          detected = true;
+
+          result.textContent =
+            '読み取り成功！ JAN：' + decodedText;
+
+          setTimeout(stopScanner, 300);
+
+        },
+        function() {}
+      );
+
+      if (!detected) {
+        result.textContent =
+          'バーコードを枠内に合わせてください';
+      }
+
+      stop.disabled = false;
+
+    } catch (error) {
+
+      result.textContent =
+        'カメラ起動エラー：' + error;
+
+      scanner = null;
+      start.disabled = false;
+
+    } finally {
+
+      busy = false;
+
+    }
+  }
+
+  async function stopScanner() {
+
+    if (!scanner || busy) return;
+
+    busy = true;
+
+    try {
+
+      if (scanner.isScanning) {
+        await scanner.stop();
+      }
+
+      scanner.clear();
+      scanner = null;
+
+      document.getElementById('start').disabled = false;
+      document.getElementById('stop').disabled = true;
+
+    } catch (error) {
+
+      document.getElementById('result').textContent =
+        '停止エラー：' + error;
+
+    } finally {
+
+      busy = false;
+
+    }
+  }
+
+</script>
+
+</body>
+</html>
