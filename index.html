@@ -133,8 +133,34 @@
         },
         function(decodedText) {
 
-          if (detected) return;
-          detected = true;
+         
+if (detected) return;
+
+decodedText = String(decodedText).trim();
+
+// JANコードの桁数チェック
+if (!/^(?:\d{8}|\d{13})$/.test(decodedText)) {
+    result.textContent = '無効なJANコードです。再読み取りしてください。';
+    return;
+}
+
+// チェックデジットの検証
+let sum = 0;
+
+for (let i = decodedText.length - 2; i >= 0; i--) {
+    const weight = (decodedText.length - 2 - i) % 2 === 0 ? 3 : 1;
+    sum += Number(decodedText[i]) * weight;
+}
+
+const checkDigit = (10 - (sum % 10)) % 10;
+
+if (checkDigit !== Number(decodedText.slice(-1))) {
+    result.textContent = '読み取りエラー。再読み取りしてください。';
+    return;
+}
+
+detected = true;
+
 
           result.textContent =
             '読み取り成功！ JAN：' + decodedText;
