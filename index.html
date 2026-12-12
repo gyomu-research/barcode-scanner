@@ -78,6 +78,12 @@
 
 <main>
 
+  <button onclick="returnToApp()"
+          style="background:white;color:#166534;
+                 font-size:16px;padding:15px;">
+    🏠 ホームに戻る
+  </button>
+
   <h2>バーコード読み取り</h2>
 
   <button id="start" onclick="startScanner()">
@@ -91,8 +97,20 @@
   </div>
 
   <button id="stop" onclick="stopScanner()" disabled>
-    カメラを停止する
-  </button>
+  カメラを停止する
+</button>
+
+<button onclick="returnToApp(true)"
+        style="background:white;color:#166534;
+               font-size:16px;">
+  🔍 商品名・JANコードで検索する
+</button>
+
+<button onclick="returnToApp()"
+        style="background:white;color:#166534;
+               font-size:16px;">
+  🏠 ホームに戻る
+</button>
 
 </main>
 
@@ -101,7 +119,21 @@
   let scanner = null;
   let busy = false;
   let detected = false;
+async function returnToApp(search = false) {
 
+  if (busy || detected) return;
+
+  detected = true;
+
+  await stopScanner();
+
+  const appUrl =
+    'https://script.google.com/macros/s/AKfycbzyEUHVMA2EVDT0gOWxT_cA0yZ1DuFkbtuvm4k6s9pYGPmJ9XQW-X6zCsJMJU95Ij-9/exec';
+
+  window.location.href =
+    appUrl + (search ? '?screen=search' : '');
+
+}
   async function startScanner() {
 
     if (busy || scanner) return;
